@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CINEMAX — Painel Administrativo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="admin">
+  <!-- Tela de Login Inicial -->
+  <section class="admin-auth-screen" id="adminAuthScreen">
+    <div class="auth-box">
+      <a href="index.html" class="brand-logo">CINE<span>MAX</span></a>
+      <p>Área Restrita — Gerenciamento de Catálogo e Séries</p>
+
+      <form id="adminLoginForm">
+        <div class="form-group">
+          <input type="password" id="adminPasswordInput" class="form-control" placeholder="Digite a senha de acesso" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Entrar no Painel</button>
+      </form>
+
+      <div style="margin-top: 14px;">
+        <a href="index.html" style="font-size: 0.85rem; color: var(--text-secondary);">&larr; Voltar para o catálogo</a>
+      </div>
+
+      <div class="auth-warning">
+        <strong>Nota de Segurança:</strong> Esta versão frontend utiliza validação local inicial. Para produção pública, integre a autenticação com backend/API conforme documentado no <code>README.md</code>.
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo do Painel Administrativo -->
+  <div id="adminDashboard" class="hidden">
+    <header class="navbar scrolled">
+      <div class="navbar-left">
+        <a href="index.html" class="brand-logo">CINE<span>MAX</span></a>
+        <span class="badge-pill featured">ADMIN</span>
+      </div>
+      <div class="navbar-right">
+        <a href="index.html" class="btn btn-outline btn-sm">Ver Site</a>
+        <button id="adminLogoutBtn" class="btn btn-danger btn-sm">Sair</button>
+      </div>
+    </header>
+
+    <main class="admin-layout">
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="tabMediaForm">Cadastrar / Editar Título</button>
+        <button class="admin-tab" data-tab="tabSeriesEpisodes">Séries &amp; Episódios</button>
+        <button class="admin-tab" data-tab="tabCategories">Categorias</button>
+        <button class="admin-tab" data-tab="tabCatalogList">Catálogo Cadastrado</button>
+      </div>
+
+      <!-- ABA 1: FORMULÁRIO DE FILMES E SÉRIES -->
+      <section class="admin-panel-card" id="tabMediaForm">
+        <h2 id="formTitleHeading">Adicionar Novo Filme ou Série</h2>
+        <form id="mediaForm">
+          <input type="hidden" id="mediaId" />
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="mediaType">Tipo de Conteúdo *</label>
+              <select id="mediaType" class="form-control" required>
+                <option value="movie">Filme</option>
+                <option value="series">Série</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="mediaTitle">Título *</label>
+              <input type="text" id="mediaTitle" class="form-control" placeholder="Ex: Interestelar" required />
+            </div>
+
+            <div class="form-group">
+              <label for="mediaYear">Ano de Lançamento *</label>
+              <input type="number" id="mediaYear" class="form-control" min="1900" max="2099" value="2025" required />
+            </div>
+
+            <div class="form-group">
+              <label for="mediaGenre">Gênero / Categoria *</label>
+              <select id="mediaGenre" class="form-control" required></select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="mediaDescription">Sinopse / Descrição *</label>
+            <textarea id="mediaDescription" class="form-control" placeholder="Descreva a história..." required></textarea>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="posterUrl">Capa (URL da imagem)</label>
+              <input type="url" id="posterUrl" class="form-control" placeholder="https://..." />
+              <label for="posterFile" style="margin-top:6px;">Ou fazer upload da Capa:</label>
+              <input type="file" id="posterFile" class="form-control" accept="image/*" />
+            </div>
+
+            <div class="form-group">
+              <label for="bannerUrl">Banner Horizontal (URL da imagem)</label>
+              <input type="url" id="bannerUrl" class="form-control" placeholder="https://..." />
+              <label for="bannerFile" style="margin-top:6px;">Ou fazer upload do Banner:</label>
+              <input type="file" id="bannerFile" class="form-control" accept="image/*" />
+            </div>
+          </div>
+
+          <!-- Campos exclusivos para FILME (Séries usam a aba de Episódios) -->
+          <div id="movieVideoFields">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="videoUrl">Link do Vídeo (MP4, WebM ou HLS .m3u8)</label>
+                <input type="url" id="videoUrl" class="form-control" placeholder="https://exemplo.com/filme.mp4" />
+                <label for="videoFile" style="margin-top:6px;">Ou Upload de Arquivo de Vídeo (IndexedDB):</label>
+                <input type="file" id="videoFile" class="form-control" accept="video/mp4,video/webm,video/*" />
+              </div>
+
+              <div class="form-group">
+                <label for="subtitleUrl">Legenda WebVTT (.vtt) — Link opcional</label>
+                <input type="url" id="subtitleUrl" class="form-control" placeholder="https://exemplo.com/legenda.vtt" />
+                <label for="subtitleFile" style="margin-top:6px;">Ou Upload de Legenda (.vtt):</label>
+                <input type="file" id="subtitleFile" class="form-control" accept=".vtt,text/vtt" />
+              </div>
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="mediaFeatured" />
+            <span>Destacar este título no Banner Principal da página inicial</span>
+          </label>
+
+          <div style="display:flex; gap:12px; margin-top:18px;">
+            <button type="submit" class="btn btn-primary" id="saveMediaBtn">Salvar no Catálogo</button>
+            <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn">Cancelar Edição</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ABA 2: GERENCIAR EPISÓDIOS DE SÉRIES -->
+      <section class="admin-panel-card hidden" id="tabSeriesEpisodes">
+        <h2>Cadastrar Episódios em Série</h2>
+        <form id="episodeForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="episodeSeriesSelect">Selecione a Série *</label>
+              <select id="episodeSeriesSelect" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label for="episodeSeason">Temporada *</label>
+              <input type="number" id="episodeSeason" class="form-control" min="1" value="1" required />
+            </div>
+            <div class="form-group">
+              <label for="episodeNumber">Número do Episódio *</label>
+              <input type="number" id="episodeNumber" class="form-control" min="1" value="1" required />
+            </div>
+            <div class="form-group">
+              <label for="episodeTitle">Título do Episódio *</label>
+              <input type="text" id="episodeTitle" class="form-control" placeholder="Ex: Piloto" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="episodeDesc">Resumo do Episódio</label>
+            <input type="text" id="episodeDesc" class="form-control" placeholder="Breve descrição do episódio..." />
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="episodeVideoUrl">Link do Vídeo do Episódio (MP4 / WebM / .m3u8)</label>
+              <input type="url" id="episodeVideoUrl" class="form-control" placeholder="https://..." />
+              <label for="episodeVideoFile" style="margin-top:6px;">Ou Upload de Arquivo de Vídeo:</label>
+              <input type="file" id="episodeVideoFile" class="form-control" accept="video/mp4,video/webm,video/*" />
+            </div>
+            <div class="form-group">
+              <label for="episodeSubUrl">Legenda (.vtt) — Link opcional</label>
+              <input type="url" id="episodeSubUrl" class="form-control" placeholder="https://..." />
+              <label for="episodeSubFile" style="margin-top:6px;">Ou Upload de Legenda (.vtt):</label>
+              <input type="file" id="episodeSubFile" class="form-control" accept=".vtt,text/vtt" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Adicionar Episódio</button>
+        </form>
+
+        <div style="margin-top:28px;">
+          <h3>Episódios da Série Selecionada</h3>
+          <div id="seriesEpisodesAdminList" style="margin-top:12px;"></div>
+        </div>
+      </section>
+
+      <!-- ABA 3: GERENCIAR CATEGORIAS -->
+      <section class="admin-panel-card hidden" id="tabCategories">
+        <h2>Gerenciar Categorias</h2>
+        <form id="categoryForm" style="display:flex; gap:12px; max-width:480px;">
+          <input type="text" id="newCategoryInput" class="form-control" placeholder="Nome da nova categoria (ex: Documentários)" required style="flex:1;" />
+          <button type="submit" class="btn btn-primary">Criar</button>
+        </form>
+        <div class="category-chips" id="categoriesChipList"></div>
+      </section>
+
+      <!-- ABA 4: LISTA DO CATÁLOGO -->
+      <section class="admin-panel-card hidden" id="tabCatalogList">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h2 style="border:none; margin:0; padding:0;">Títulos Cadastrados</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="resetDemoCatalogBtn">Restaurar Catálogo Inicial</button>
+        </div>
+        <div class="admin-table-wrapper">
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Capa</th>
+                <th>Título</th>
+                <th>Tipo</th>
+                <th>Ano</th>
+                <th>Categoria</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="adminCatalogTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="script.js"></script>
+</body>
+</html>
